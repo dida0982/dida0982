@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="mailto:dida0982@gmail.com"><img src="https://img.shields.io/badge/E--mail-dida0982%40gmail.com-D14836?style=flat-square&logo=gmail&logoColor=white" alt="E-mail"></a>
-  <a href="https://www.linkedin.com/in/guilherme-barros-jr-6a0369209"><img src="https://img.shields.io/badge/LinkedIn-Guilherme%20Barros-0A66C2?style=flat-square&logo=linkedin&logoColor=white" alt="LinkedIn"></a>
+  <a href="https://www.linkedin.com/in/guilherme-barros-6a0369209"><img src="https://img.shields.io/badge/LinkedIn-Guilherme%20Barros-0A66C2?style=flat-square&logo=linkedin&logoColor=white" alt="LinkedIn"></a>
   <a href="https://wa.me/5561991899939"><img src="https://img.shields.io/badge/WhatsApp-%2B55%2061%2099189--9939-25D366?style=flat-square&logo=whatsapp&logoColor=white" alt="WhatsApp"></a>
   <img src="https://img.shields.io/badge/Status-Disponível%20para%20CLT%20ou%20PJ-2ea44f?style=flat-square" alt="Disponível">
 </p>
