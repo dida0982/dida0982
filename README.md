@@ -1,4 +1,4 @@
-<a href="https://dida0982.github.io"><picture><source media="(max-width: 767px)" srcset="assets/banner-m.webp"><source media="(max-width: 1199px)" srcset="assets/banner-c.webp"><img src="assets/banner-w.webp" width="100%" alt="Guilherme Barros, desenvolvedor de IA aplicada e backend em Python, em Brasília. Ao lado, um buraco negro com disco cor de cobre girando."></picture></a>
+<a href="https://dida0982.github.io"><picture><source media="(max-width: 767px)" srcset="assets/banner-m.webp"><source media="(max-width: 1199px)" srcset="assets/banner-c.webp"><img src="assets/banner-w.webp" width="100%" alt="Guilherme Barros, desenvolvedor de IA aplicada e backend em Python, em Brasília. Ao fundo, um buraco negro com o disco de luz em movimento."></picture></a>
 
 <p align="center">
 <a href="https://dida0982.github.io"><picture><source media="(prefers-color-scheme: light)" srcset="assets/c/pill-portfolio-light.svg"><img src="assets/c/pill-portfolio.svg" height="36" alt="Portfólio"></picture></a>
@@ -9,7 +9,7 @@
 
 <p align="center">
 <picture><source media="(max-width: 767px) and (prefers-color-scheme: light)" srcset="assets/c/kpi-healthcheck-m-light.svg"><source media="(max-width: 767px)" srcset="assets/c/kpi-healthcheck-m.svg"><source media="(max-width: 1199px) and (prefers-color-scheme: light)" srcset="assets/c/kpi-healthcheck-c-light.svg"><source media="(max-width: 1199px)" srcset="assets/c/kpi-healthcheck-c.svg"><source media="(prefers-color-scheme: light)" srcset="assets/c/kpi-healthcheck-w-light.svg"><img src="assets/c/kpi-healthcheck-w.svg" width="49%" alt="75,5% de acurácia no HealthCheck IA, avaliado em 200 alegações separadas"></picture>
-<picture><source media="(max-width: 767px) and (prefers-color-scheme: light)" srcset="assets/c/kpi-economia-m-light.svg"><source media="(max-width: 767px)" srcset="assets/c/kpi-economia-m.svg"><source media="(max-width: 1199px) and (prefers-color-scheme: light)" srcset="assets/c/kpi-economia-c-light.svg"><source media="(max-width: 1199px)" srcset="assets/c/kpi-economia-c.svg"><source media="(prefers-color-scheme: light)" srcset="assets/c/kpi-economia-w-light.svg"><img src="assets/c/kpi-economia-w.svg" width="49%" alt="90 dos 465 commits do EconoMIA, feito em equipe"></picture>
+<picture><source media="(max-width: 767px) and (prefers-color-scheme: light)" srcset="assets/c/kpi-economia-m-light.svg"><source media="(max-width: 767px)" srcset="assets/c/kpi-economia-m.svg"><source media="(max-width: 1199px) and (prefers-color-scheme: light)" srcset="assets/c/kpi-economia-c-light.svg"><source media="(max-width: 1199px)" srcset="assets/c/kpi-economia-c.svg"><source media="(prefers-color-scheme: light)" srcset="assets/c/kpi-economia-w-light.svg"><img src="assets/c/kpi-economia-w.svg" width="49%" alt="176 dos 619 commits do EconoMIA, feito em equipe"></picture>
 </p>
 <p align="center">
 <picture><source media="(max-width: 767px) and (prefers-color-scheme: light)" srcset="assets/c/kpi-projetos-m-light.svg"><source media="(max-width: 767px)" srcset="assets/c/kpi-projetos-m.svg"><source media="(max-width: 1199px) and (prefers-color-scheme: light)" srcset="assets/c/kpi-projetos-c-light.svg"><source media="(max-width: 1199px)" srcset="assets/c/kpi-projetos-c.svg"><source media="(prefers-color-scheme: light)" srcset="assets/c/kpi-projetos-w-light.svg"><img src="assets/c/kpi-projetos-w.svg" width="49%" alt="13 projetos no portfólio"></picture>
@@ -72,4 +72,4 @@
 <a href="mailto:dida0982@gmail.com"><picture><source media="(prefers-color-scheme: light)" srcset="assets/c/pill-email-light.svg"><img src="assets/c/pill-email.svg" height="36" alt="E-mail"></picture></a>
 </p>
 
-<sub>Uso o Claude como par de programação em boa parte dos projetos, e os commits registram essa coautoria. Números tirados do histórico do Git de cada repositório.</sub>
+<sub>Uso o Claude como par de programação em boa parte dos projetos, e os commits registram essa coautoria. Números tirados do histórico do Git de cada repositório. O vídeo do banner não é de minha autoria (<a href="https://github.com/dida0982/dida0982.github.io/blob/main/CREDITOS.md">créditos</a>).</sub>
