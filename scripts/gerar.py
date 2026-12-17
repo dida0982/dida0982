@@ -1,11 +1,10 @@
 """Gera as imagens e o README do perfil a partir dos dados do portfólio.
 
 Uso: python3 scripts/gerar.py CAMINHO_DO_PORTFOLIO [quadro ...]
-Precisa de Python com playwright e Pillow, do Node.js e do ffmpeg.
+Precisa de Python com playwright, do Node.js e do ffmpeg.
 Os textos vêm de scripts/dados.mjs do portfólio, para o site e o perfil dizerem sempre a mesma coisa.
 """
 import json, pathlib, re, shutil, subprocess, sys
-from PIL import Image
 from playwright.sync_api import sync_playwright
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
@@ -40,19 +39,15 @@ def foto(nome, vao, corpo, css='', transparente=False, escala=1.5):
 def webp(png, nome, q=90):
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', png, '-c:v', 'libwebp', '-quality', str(q), IMG / f'{nome}.webp'], check=True)
 
-def cena(nome, video, tam, texto, css, corte, seg=4, fps=12, q=70, filtro=''):
-    """Vídeo em loop com o texto por cima, mais uma versão parada para quem reduz movimento."""
+def cena(nome, video, tam, texto, css, corte, crf, seg=5):
+    """Vídeo em loop a 30 quadros por segundo (AVIF), com o texto por cima, mais uma versão parada (WebP)."""
     W, H = tam
     png = foto(nome, W, texto, f'.q{{height:{H}px}}' + css, True, 1)
     n = seg + 1
-    fc = (f'[0:v]fps={fps},{corte}{filtro},split[a][b];[a]trim=1:{n},setpts=PTS-STARTPTS,fps={fps},settb=1/{fps}[x];[b]trim=0:1,setpts=PTS-STARTPTS,fps={fps},settb=1/{fps}[y];'
-          f'[x][y]xfade=transition=fade:duration=1:offset={seg - 1}[v];[v][1:v]overlay,format=yuv420p')
-    pasta = TMP / f'quadros-{nome}'; pasta.mkdir()
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-t', str(n + .2), '-i', SITE / f'videos/{video}.mp4', '-i', png, '-filter_complex', fc.replace('yuv420p', 'rgb24'), pasta / '%03d.png'], check=True)
-    # todo quadro é gravado inteiro (kmax=1): reaproveitar pedaços do anterior deixava quadradinhos nas áreas escuras
-    fotos = [Image.open(f).convert('RGB') for f in sorted(pasta.glob('*.png'))]
-    fotos[0].save(IMG / f'{nome}.webp', save_all=True, append_images=fotos[1:], duration=round(1000 / fps), loop=0, quality=q, method=4, kmin=0, kmax=1)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', SITE / f'videos/{video}.mp4', '-i', png, '-filter_complex', f'[0:v]{corte}[v];[v][1:v]overlay', '-frames:v', '1', '-c:v', 'libwebp', '-quality', '84', IMG / f'{nome}-parado.webp'], check=True)
+    fc = (f'[0:v]fps=30,{corte},split[a][b];[a]trim=1:{n},setpts=PTS-STARTPTS,fps=30,settb=1/30[x];[b]trim=0:1,setpts=PTS-STARTPTS,fps=30,settb=1/30[y];'
+          f'[x][y]xfade=transition=fade:duration=1:offset={seg - 1}[v];[v][1:v]overlay=format=gbrp,format=yuv420p10le')
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-t', str(n + .2), '-i', SITE / f'videos/{video}.mp4', '-i', png, '-filter_complex', fc, '-c:v', 'libsvtav1', '-preset', '5', '-crf', str(crf), '-g', '300', '-loop', '0', IMG / f'{nome}.avif'], check=True, stderr=subprocess.DEVNULL)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', SITE / f'videos/{video}.mp4', '-i', png, '-filter_complex', f'[0:v]{corte}[v];[v][1:v]overlay', '-frames:v', '1', '-c:v', 'libwebp', '-quality', '84', IMG / f'{nome}.webp'], check=True)
 
 def tag(x):
     i = D['TI'].get(x); return f'<li>{f"<img src={chr(34)}{s(f"img/icons/{i}.svg")}{chr(34)}>" if i else ""}{x}</li>'
@@ -68,14 +63,13 @@ with sync_playwright() as pw:
     papel = 'Desenvolvedor de IA aplicada<br>e backend em Python, em Brasília.'
     if quer('banner'):
         t = f'<div class="x"><h1>Guilherme<br>Barros</h1><p>{papel}</p></div>'
-        limpa = ',hqdn3d=3:2:8:8'
-        cena('banner', 'buraco-negro', (1280, 560), t, '.x{position:absolute;left:60px;top:118px}h1{font-size:104px}p{margin-top:32px;font-size:29px;line-height:1.35}', 'scale=1280:720,crop=1280:560:0:28', 5, 12, 68, limpa)
-        cena('banner-m', 'buraco-negro', (720, 960), '<i></i>' + t, 'i{position:absolute;inset:360px 0 0;background:linear-gradient(transparent,#000 45%)}.x{position:absolute;left:44px;bottom:60px}h1{font-size:101px}p{margin-top:34px;font-size:36px;line-height:1.35}', 'scale=1138:640,crop=720:640:418:0,pad=720:960:0:0:black', 5, 12, 64, limpa)
+        cena('banner', 'buraco-negro', (1280, 560), t, '.x{position:absolute;left:60px;top:118px}h1{font-size:104px}p{margin-top:32px;font-size:29px;line-height:1.35}', 'scale=1280:720,crop=1280:560:0:28', 34)
+        cena('banner-m', 'buraco-negro', (720, 960), '<i></i>' + t, 'i{position:absolute;inset:360px 0 0;background:linear-gradient(transparent,#000 45%)}.x{position:absolute;left:44px;bottom:60px}h1{font-size:101px}p{margin-top:34px;font-size:36px;line-height:1.35}', 'scale=1138:640,crop=720:640:418:0,pad=720:960:0:0:black', 36)
     if quer('frase'):
         t = '<i></i><h2>Construo sistemas de IA que mostram de onde tiram cada resposta.</h2>'
         c = 'i{position:absolute;inset:0;background:linear-gradient(0deg,#000 0,rgb(0 0 0/.7) 34%,transparent 78%)}'
-        cena('frase', 'travessia', (1280, 560), t, c + 'h2{position:absolute;left:60px;bottom:52px;font-size:70px;width:1040px}', 'scale=1280:720,crop=1280:560:0:60', 4, 10, 62, ',hqdn3d=4:3:6:6')
-        cena('frase-m', 'travessia', (720, 800), t, c + 'h2{position:absolute;left:44px;bottom:48px;font-size:60px;width:640px}', 'scale=1422:800,crop=720:800:340:0', 4, 10, 62, ',hqdn3d=4:3:6:6')
+        cena('frase', 'travessia', (1280, 560), t, c + 'h2{position:absolute;left:60px;bottom:52px;font-size:70px;width:1040px}', 'scale=1280:720,crop=1280:560:0:60', 42)
+        cena('frase-m', 'travessia', (720, 800), t, c + 'h2{position:absolute;left:44px;bottom:48px;font-size:60px;width:640px}', 'scale=1422:800,crop=720:800:340:0', 43)
     if quer('rota'):
         itens = lambda: ''.join(f'<li class="p{i + 1}"><div class="o"><img src="{s(f"img/planetas/{i + 1}.webp")}"></div><div class="d"><p class="brasa">{r["q"]}</p><h3>{r["t"]}</h3><p class="fraco">{r["f"]}</p></div></li>' for i, r in enumerate(D['ROTA']))
         ceu = '.q{background:#000 radial-gradient(1.5px 1.5px at 30px 40px,#fff9,transparent),#000}.q::before{content:"";position:absolute;inset:0;opacity:.6;background-image:radial-gradient(1.5px 1.5px at 30px 40px,#fff,transparent),radial-gradient(2px 2px at 190px 120px,#ffe6cf,transparent),radial-gradient(1.5px 1.5px at 330px 260px,#bfe9ff,transparent),radial-gradient(1.5px 1.5px at 90px 310px,#fff,transparent);background-size:470px 370px}.q>*{position:relative}.brasa{font-weight:600}'
@@ -88,8 +82,8 @@ ol{position:relative;display:grid;grid-template-columns:repeat(6,1fr)}.o{positio
     if quer('projetos'):
         t = '<i></i><h2>Projetos</h2>'
         c = 'i{position:absolute;inset:0;background:linear-gradient(0deg,rgb(0 0 0/.85),transparent 62%)}'
-        cena('projetos', 'cidade', (1280, 500), t, c + 'h2{position:absolute;left:52px;bottom:54px;font-size:158px;letter-spacing:-.045em}', 'scale=1280:720,crop=1280:500:0:150', 4, 10, 60, ',hqdn3d=3:2:6:6')
-        cena('projetos-m', 'cidade', (720, 620), t, c + 'h2{position:absolute;left:38px;bottom:52px;font-size:124px;letter-spacing:-.045em}', 'scale=1102:620,crop=720:620:230:0', 4, 10, 58, ',hqdn3d=3:2:6:6')
+        cena('projetos', 'cidade', (1280, 500), t, c + 'h2{position:absolute;left:52px;bottom:54px;font-size:158px;letter-spacing:-.045em}', 'scale=1280:720,crop=1280:500:0:150', 38)
+        cena('projetos-m', 'cidade', (720, 620), t, c + 'h2{position:absolute;left:38px;bottom:52px;font-size:124px;letter-spacing:-.045em}', 'scale=1102:620,crop=720:620:230:0', 39)
     for id_, numero, legenda, cor in DESTAQUES:
         if not quer('casos'): break
         p = P[id_]
@@ -106,10 +100,9 @@ ol{position:relative;display:grid;grid-template-columns:repeat(6,1fr)}.o{positio
     if quer('sobre'):
         corpo = f'''<div class="v"></div><div class="b"><h2>Quem está no capacete</h2><div class="e"><img src="{s("img/guilherme.webp")}"><p>RAG que cita as fontes, agentes que conferem uns aos outros e APIs em FastAPI.</p></div>
 <dl><div><dt>Residência em IA Brasília, turma 2</dt><dd>Instituto Eldorado com a UnB, em andamento</dd></div><div><dt>Engenharia de Software</dt><dd>IESB, em andamento</dd></div><div><dt>Análise e Desenvolvimento de Sistemas</dt><dd>IESB, concluído</dd></div></dl></div>'''
-        v = f'url({s("videos/astronauta.webp")})'
         base = 'dl div{border-top:1px solid #2a2622}dt{font-weight:700}dd{color:#b9b0a7}.e{display:flex;align-items:center}.e img{flex:none;border-radius:50%}'
-        webp(foto('sobre', 1280, corpo, base + f'.q{{display:grid;grid-template-columns:610px 1fr;height:700px}}.v{{background:linear-gradient(90deg,transparent 66%,#000),{v} 50% 50%/auto 100%}}.b{{align-self:center;padding:0 56px 0 24px}}h2{{font-size:56px}}.e{{gap:24px;margin:30px 0}}.e img{{width:116px}}.e p{{font-size:23px;line-height:1.42}}dl div{{padding:14px 0}}dt{{font-size:25px;line-height:1.3}}dd{{font-size:22px}}'), 'sobre')
-        webp(foto('sobre-m', 720, corpo, base + f'.v{{height:560px;background:linear-gradient(transparent 60%,#000),{v} 50% 50%/auto 100%}}.b{{padding:8px 44px 56px}}h2{{font-size:64px}}.e{{gap:30px;margin:38px 0}}.e img{{width:170px}}.e p{{font-size:31px;line-height:1.38}}dl div{{padding:22px 0}}dt{{font-size:34px;line-height:1.25}}dd{{font-size:30px}}', escala=1), 'sobre-m')
+        cena('sobre', 'astronauta', (1280, 700), corpo, base + '.q{display:grid;grid-template-columns:610px 1fr}.v{background:linear-gradient(90deg,transparent 66%,#000)}.b{display:flex;flex-direction:column;justify-content:center;background:#000;padding:0 56px 0 24px}h2{font-size:56px}.e{gap:24px;margin:30px 0}.e img{width:116px}.e p{font-size:23px;line-height:1.42}dl div{padding:14px 0}dt{font-size:25px;line-height:1.3}dd{font-size:22px}', 'scale=1244:700,crop=610:700:317:0,pad=1280:700:0:0:black', 40)
+        cena('sobre-m', 'astronauta', (720, 1330), corpo, base + '.v{height:560px;background:linear-gradient(transparent 60%,#000)}.b{height:770px;background:#000;padding:8px 44px 0}h2{font-size:64px}.e{gap:30px;margin:38px 0}.e img{width:170px}.e p{font-size:31px;line-height:1.38}dl div{padding:22px 0}dt{font-size:34px;line-height:1.25}dd{font-size:30px}', 'scale=996:560,crop=720:560:138:0,pad=720:1330:0:0:black', 41)
     if quer('tecnologias'):
         def ic(k):
             return f'<svg class="i" viewBox="0 0 24 24">{D["G"][k.replace("*", "")]}</svg>' if k[0] == '*' or k == 'rag' else f'<img class="i" src="{s(f"img/icons/{k}.svg")}">'
@@ -118,8 +111,8 @@ ol{position:relative;display:grid;grid-template-columns:repeat(6,1fr)}.o{positio
         webp(foto('tecnologias-m', 720, corpo, '.q{padding:60px 44px 40px}h2{font-size:56px;margin-bottom:40px}section{padding:34px 0;border-top:1px solid #2a2622}h3{font-size:36px;margin-bottom:24px}ul{display:grid;grid-template-columns:1fr 1fr;gap:26px 20px}li{display:flex;gap:16px;align-items:center;font-size:29px;line-height:1.18}.i{width:42px;height:42px;flex:none}span{overflow-wrap:anywhere}', escala=1), 'tecnologias-m')
     if quer('contato'):
         t = '<i></i><div class="x"><h2>Vamos conversar?</h2><p>Procuro vaga em IA aplicada, backend Python ou full stack, em Brasília ou remota.</p></div>'
-        cena('contato', 'lua', (1280, 640), t, 'i{position:absolute;inset:0;background:linear-gradient(90deg,rgb(0 0 0/.75),transparent 48%)}.x{position:absolute;left:60px;top:84px;width:430px}h2{font-size:62px}p{margin-top:24px;font-size:26px;line-height:1.42;width:390px}', 'scale=1280:720,crop=1280:640:0:50', 5, 10, 58, ',hqdn3d=3:2:6:6')
-        cena('contato-m', 'lua', (720, 1060), t, 'i{position:absolute;inset:0 0 auto;height:560px;background:linear-gradient(#000 66%,transparent)}.x{position:absolute;left:44px;top:64px;width:630px}h2{font-size:76px}p{margin-top:28px;font-size:34px;line-height:1.4}', 'scale=1280:720,crop=720:720:250:0,pad=720:1060:0:340:black', 5, 10, 56, ',hqdn3d=3:2:6:6')
+        cena('contato', 'lua', (1280, 640), t, 'i{position:absolute;inset:0;background:linear-gradient(90deg,rgb(0 0 0/.75),transparent 48%)}.x{position:absolute;left:60px;top:84px;width:430px}h2{font-size:62px}p{margin-top:24px;font-size:26px;line-height:1.42;width:390px}', 'scale=1280:720,crop=1280:640:0:50', 36)
+        cena('contato-m', 'lua', (720, 1060), t, 'i{position:absolute;inset:0 0 auto;height:560px;background:linear-gradient(#000 66%,transparent)}.x{position:absolute;left:44px;top:64px;width:630px}h2{font-size:76px}p{margin-top:28px;font-size:34px;line-height:1.4}', 'scale=1280:720,crop=720:720:250:0,pad=720:1060:0:340:black', 38)
     if quer('botoes'):
         for nome, rot, cheio in [('portfolio', 'Ver o portfólio', 1), ('linkedin', 'LinkedIn', 0), ('email', 'E-mail', 0), ('whatsapp', 'WhatsApp', 0)]:
             pg = nav.new_page(viewport={'width': 500, 'height': 120}, device_scale_factor=3)
@@ -132,8 +125,9 @@ ol{position:relative;display:grid;grid-template-columns:repeat(6,1fr)}.o{positio
 esc = lambda t: limpo(t).replace('"', '&quot;')
 def quadro(nome, alt, link=None, animado=False):
     f = ''
-    if animado:
-        f += f'<source media="(prefers-reduced-motion: reduce) and (max-width: 1011px)" srcset="assets/{nome}-m-parado.webp"><source media="(prefers-reduced-motion: reduce)" srcset="assets/{nome}-parado.webp">'
+    if animado:  # quem pede menos movimento, ou usa navegador sem AVIF, vê a foto
+        mexe = '(prefers-reduced-motion: no-preference)'
+        f += f'<source type="image/avif" media="{mexe} and (max-width: 1011px)" srcset="assets/{nome}-m.avif"><source type="image/avif" media="{mexe}" srcset="assets/{nome}.avif">'
     f += f'<source media="(max-width: 1011px)" srcset="assets/{nome}-m.webp"><img src="assets/{nome}.webp" width="100%" alt="{esc(alt)}">'
     f = f'<picture>{f}</picture>'
     return f'<a href="{link}">{f}</a>' if link else f
@@ -149,7 +143,7 @@ partes = ['<!-- Gerado por scripts/gerar.py. Os textos vêm do portfólio (dida0
     quadro('projetos', 'Projetos', f'{URL}/#projetos', True)]
 partes += [quadro(f'caso-{i}', f'{P[i]["t"]}. {P[i]["w"]} {numeros[i]}. Tecnologias: {", ".join(P[i]["k"])}.', endereco(P[i])) for i, *_ in DESTAQUES]
 partes.append('\n'.join(quadro(f'linha-{p["id"]}', f'{p["t"]}: {p["r"]}. {D["L"][p["l"]]["n"]}.', endereco(p)) for p in outros))
-partes += [quadro('sobre', 'Quem está no capacete: Guilherme Barros. Residente em IA em Brasília, turma 2, Instituto Eldorado com a UnB. Cursando Engenharia de Software e formado em Análise e Desenvolvimento de Sistemas, no IESB.', f'{URL}/#formacao'),
+partes += [quadro('sobre', 'Quem está no capacete: Guilherme Barros. Residente em IA em Brasília, turma 2, Instituto Eldorado com a UnB. Cursando Engenharia de Software e formado em Análise e Desenvolvimento de Sistemas, no IESB.', f'{URL}/#formacao', True),
     quadro('tecnologias', 'Tecnologias que aparecem no meu código. ' + ' '.join(f'{t}: {", ".join(x[1] for x in its)}.' for t, its in D['S']), f'{URL}/#stack'),
     quadro('contato', 'Vamos conversar? Procuro vaga em IA aplicada, backend Python ou full stack, em Brasília ou remota.', f'{URL}/#contato', True), botoes,
     '<sub>Uso o Claude como par de programação em boa parte dos projetos, inclusive neste perfil, e os commits registram essa coautoria. No EconoMIA, 176 dos 619 commits são meus. Os vídeos de fundo não são de minha autoria (<a href="https://github.com/dida0982/dida0982.github.io/blob/main/CREDITOS.md">créditos</a>). <a href="docs/COMO-FOI-FEITO.md">Como este perfil foi feito</a>.</sub>']
