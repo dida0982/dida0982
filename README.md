@@ -45,4 +45,4 @@
 <a href="https://wa.me/5561991899939"><img src="assets/botao-whatsapp.webp" height="52" alt="WhatsApp"></a>
 </p>
 
-<sub>Uso o Claude como par de programação em boa parte dos projetos, inclusive neste perfil, e os commits registram essa coautoria. No EconoMIA, 176 dos 619 commits são meus. Os vídeos de fundo não são de minha autoria (<a href="https://github.com/dida0982/dida0982.github.io/blob/main/CREDITOS.md">créditos</a>). <a href="docs/COMO-FOI-FEITO.md">Como este perfil foi feito</a>.</sub>
+<sub>Uso o Claude como par de programação em boa parte dos projetos, inclusive neste perfil, e os commits registram essa coautoria. No EconoMIA, 176 dos 619 commits são meus. Ele tem uma <a href="https://dida0982.github.io/economia/">demonstração no navegador</a>, com respostas gravadas nos testes. Os vídeos de fundo não são de minha autoria (<a href="https://github.com/dida0982/dida0982.github.io/blob/main/CREDITOS.md">créditos</a>). <a href="docs/COMO-FOI-FEITO.md">Como este perfil foi feito</a>.</sub>
